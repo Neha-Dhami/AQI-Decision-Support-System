@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>AQI Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Segoe UI, Arial;
+            background: #eef3f8;
+            color: #0f172a;
+        }
+
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            color: white;
+            padding: 25px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #1e293b;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .sidebar button.active {
+            background: #2563eb;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f172a, #2563eb);
+            color: white;
+            padding: 35px;
+            border-radius: 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .hero h1 {
+            font-size: 58px;
+            margin: 10px 0;
+        }
+
+        .status-big {
+            font-size: 28px;
+            font-weight: bold;
+            color: {{ color }};
+            background: white;
+            padding: 8px 18px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #0f172a;
+        }
+
+        .tab {
+            display: none;
+        }
+
+        .tab.active {
+            display: block;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .note {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .circle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        select,
+        input {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .action-btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .result-box {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 14px;
+            background: #eff6ff;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        .mini-card {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 14px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="sidebar">
+
+        <h2>🌍 AQI Dashboard</h2>
+
+        <button class="active" onclick="showTab('overview', this)">Overview</button>
+        <button onclick="showTab('pollutants', this)">Pollutants</button>
+        <button onclick="showTab('health', this)">Health Risk</button>
+        <button onclick="showTab('future', this)">Future AQI</button>
+        <button onclick="showTab('locations', this)">Safe Locations</button>
+        <button onclick="showTab('recommendations', this)">Recommendations</button>
+
+        <br><br>
+
+        <a href="/form">➕ New Analysis</a>
+
+    </div>
+
+    <div class="main">
+
+        <div class="hero">
+            <p>{{ city }} • {{ location }} • {{ month }}</p>
+
+            <h1>{{ aqi }}</h1>
+
+            <span class="status-big">
+                {{ status }}
+            </span>
+
+            <p style="margin-top: 20px;">
+                AQI prediction result generated using Decision Tree Regression.
+            </p>
+        </div>
+
+        <div class="summary">
+
+            <div class="card">
+                <h3>Dominant Pollutant</h3>
+                <h1>{{ main_pollutant }}</h1>
+                <p class="note">Highest pollutant level</p>
+            </div>
+
+            <div class="card">
+                <h3>PM2.5</h3>
+                <h1>{{ pm25 }}</h1>
+                <p class="note">Fine particles</p>
+            </div>
+
+            <div class="card">
+                <h3>PM10</h3>
+                <h1>{{ pm10 }}</h1>
+                <p class="note">Dust particles</p>
+            </div>
+
+            <div class="card">
+                <h3>AQI Color Guide</h3>
+                <p><span class="circle" style="background:green;"></span>Good</p>
+                <p><span class="circle" style="background:orange;"></span>Moderate</p>
+                <p><span class="circle" style="background:red;"></span>Unhealthy</p>
+            </div>
+
+        </div>
+
+        <div id="overview" class="tab active">
+
+            <div class="card">
+
+                <h2>🌫️ Air Quality Overview</h2>
+
+                <div class="mini-card">
+                    <p><b>Selected City:</b> {{ city }}</p>
+                    <p><b>Selected Location:</b> {{ location }}</p>
+                    <p><b>Selected Month:</b> {{ month }}</p>
+                    <p><b>AQI Status:</b> <span style="color:{{ color }}"><b>{{ status }}</b></span></p>
+                </div>
+
+                <p class="note">
+                    This section shows the overall air quality condition for the selected area.
+                    The AQI value is predicted using the dataset and machine learning model.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div id="pollutants" class="tab">
+
+            <div class="grid2">
+
+                <div class="card">
+
+                    <h2>🧪 Pollutant Level</h2>
+
+                    <p><b>PM2.5 Level:</b> {{ pm25 }}</p>
+                    <p><b>PM10 Level:</b> {{ pm10 }}</p>
+                    <p><b>Dominant Pollutant in Air:</b> {{ main_pollutant }}</p>
+
+                    <p class="note">
+                        These pollutant values belong to the selected location and month.
+                    </p>
+
+                    <canvas id="pollutantChart"></canvas>
+
+                </div>
+
+                <div class="card">
+
+                    <h2>📊 Pollutant Contribution</h2>
+
+                    <p><b>PM2.5 Contribution:</b> {{ pm25_percent }}%</p>
+                    <p><b>PM10 Contribution:</b> {{ pm10_percent }}%</p>
+
+                    <p class="note">
+                        Contribution shows how much percentage each pollutant contributes
+                        to the total pollutant load.
+                    </p>
+
+                    <canvas id="pieChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="health" class="tab">
+
+            <div class="card">
+
+                <h2>🧠 Personalized Health Risk</h2>
+
+                <div class="mini-card">
+                    <p><b>Health Category:</b> {{ health }}</p>
+                    <p><b>Risk Level:</b> {{ risk_level }}</p>
+                    <p><b>Risk Score:</b> {{ risk }}%</p>
+                </div>
+
+                <p class="note">
+                    Risk is calculated using AQI value, entered age and selected health category.
+                    Higher AQI increases health risk, especially for sensitive users.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div id="future" class="tab">
+
+            <div class="card">
+
+                <h2>📈 Future AQI Prediction</h2>
+
+                <h1 style="color:#2563eb;">
+                    {{ future_aqi }}
+                </h1>
+
+                <div class="mini-card">
+                    <p><b>Trend Message:</b> Air quality may slightly worsen if the current pollution trend continues.</p>
+                    <p><b>Future Health Warning:</b> Sensitive people should avoid prolonged outdoor exposure if AQI increases further.</p>
+                </div>
+
+                <p class="note">
+                    Future AQI is estimated using the machine learning generated AQI result
+                    and trend-based estimation logic.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div id="locations" class="tab">
+
+            <div class="grid2">
+
+                <div class="card">
+
+                    <h2>📍 Safe Location Suggestion</h2>
+
+                    <div class="mini-card">
+                        <p><b>Safest Location in {{ month }}:</b></p>
+                        <h2 style="color:green;">{{ best_location }}</h2>
+                        <p>AQI: {{ best_aqi }}</p>
+                    </div>
+
+                    <div class="mini-card">
+                        <p><b>Most Polluted Location in {{ month }}:</b></p>
+                        <h2 style="color:red;">{{ worst_location }}</h2>
+                        <p>AQI: {{ worst_aqi }}</p>
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <h2>📊 Location-wise AQI Graph</h2>
+
+                    <p class="note">
+                        This graph compares all locations for the selected month.
+                    </p>
+
+                    <canvas id="locationChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="recommendations" class="tab">
+
+            <div class="grid2">
+
+                <div class="card">
+
+                    <h2>🏃 Activity Safety Checker</h2>
+
+                    <p>Select an activity to check safety for current AQI:</p>
+
+                    <select id="activityInput">
+                        <option value="walking">Walking</option>
+                        <option value="exercise">Outdoor Exercise</option>
+                        <option value="travel">Travel</option>
+                        <option value="work">Outdoor Work</option>
+                    </select>
+
+                    <button class="action-btn" onclick="checkActivitySafety()">
+                        Check Safety
+                    </button>
+
+                    <div id="activityResult" class="result-box">
+                        Select activity and click check.
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <h2>🌫️ Pollution Source Insight</h2>
+
+                    <p>{{ source }}</p>
+
+                    <p class="note">
+                        Source insight is generated by observing which pollutant is dominant
+                        in the selected area.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h2>✅ Pollution Reduction Tips</h2>
+
+                <ul>
+                    <li>Use public transport or carpooling.</li>
+                    <li>Avoid waste burning.</li>
+                    <li>Plant more trees around polluted areas.</li>
+                    <li>Reduce unnecessary vehicle usage.</li>
+                    <li>Use mask in high AQI areas.</li>
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    function showTab(tabId, btn) {
+
+        document
+            .querySelectorAll(".tab")
+            .forEach(tab => tab.classList.remove("active"));
+
+        document
+            .querySelectorAll(".sidebar button")
+            .forEach(button => button.classList.remove("active"));
+
+        document
+            .getElementById(tabId)
+            .classList.add("active");
+
+        btn.classList.add("active");
+    }
+
+    function checkActivitySafety() {
+
+        let activity = document.getElementById("activityInput").value;
+
+        let aqi = {{ aqi }};
+
+        let message = "";
+
+        if (aqi <= 50) {
+            message = "Safe for most activities.";
+        }
+        else if (aqi <= 100) {
+            if (activity === "exercise") {
+                message = "Light exercise is better. Avoid heavy outdoor workout.";
+            }
+            else {
+                message = "Generally safe, but sensitive people should be careful.";
+            }
+        }
+        else {
+            if (activity === "travel") {
+                message = "Travel only if necessary and use a mask.";
+            }
+            else {
+                message = "Not recommended. Avoid long outdoor exposure.";
+            }
+        }
+
+        document.getElementById("activityResult").innerText = message;
+    }
+
+    new Chart(
+        document.getElementById("pollutantChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: ["PM2.5", "PM10"],
+
+                datasets: [
+                    {
+                        label: "Pollutant Level",
+
+                        data: [
+                            {{ pm25 }},
+                            {{ pm10 }}
+                        ]
+                    }
+                ]
+            }
+        }
+    );
+
+    new Chart(
+        document.getElementById("pieChart"),
+        {
+            type: "pie",
+
+            data: {
+                labels: ["PM2.5", "PM10"],
+
+                datasets: [
+                    {
+                        data: [
+                            {{ pm25_percent }},
+                            {{ pm10_percent }}
+                        ]
+                    }
+                ]
+            }
+        }
+    );
+
+    new Chart(
+        document.getElementById("locationChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: {{ locations | tojson }},
+
+                datasets: [
+                    {
+                        label: "AQI by Location",
+
+                        data: {{ aqi_values | tojson }}
+                    }
+                ]
+            }
+        }
+    );
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+City,Month,Location,PM2.5,PM10,AQI
+Dehradun,Jan,ClockTower,97.67,214.98,156
+Dehradun,Jan,ISBT,98.87,224.96,162
+Dehradun,Jan,Raipur,91.56,203.36,147
+Dehradun,Jan,IAF,107.2,146.2,127
+Dehradun,Mar,ClockTower,85.0 ,180.0 ,132
+Dehradun,Mar,ISBT,88.0 ,190.0 ,139
+Dehradun,Mar,Raipur,80.0 ,170.0 ,125
+Dehradun,Mar,IAF,60.0 ,120.0 ,90
+Dehradun,May,ClockTower,94.71,218.04,156
+Dehradun,May,ISBT,96.68,223.91,160
+Dehradun,May,Raipur,90.69,215.73,153
+Dehradun,May,IAF Station,56.73,112.97,85
+Dehradun,Aug,ClockTower,49.45,112.2,81
+Dehradun,Aug,ISBT,53.49,118.22,86
+Dehradun,Aug,Raipur,46.82,120.84,84
+Dehradun,Aug,IAF,13.12,25.24,19
+Dehradun,Oct,ClockTower,75.0 ,160.0 ,117
+Dehradun,Oct,ISBT,80.0 ,170.0 ,125
+Dehradun,Oct,Raipur,70.0 ,150.0 ,110
+Dehradun,Oct,IAF,55.0 ,110.0 ,82
+Dehradun,Nov,ClockTower,103.55,191.14,147
+Dehradun,Nov,ISBT,101.62,201.26,151
+Dehradun,Nov,Raipur,90.62,186.21,138
+Dehradun,Nov,IAF,74.94,100.6,88
+,,,,,
+,,,,,
+,,,,,
+,,,,,

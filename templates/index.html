@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>AQI Form</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Segoe UI, Arial;
+            background: #eef3f8;
+        }
+
+        .box {
+            max-width: 650px;
+            margin: 60px auto;
+            background: white;
+
+            padding: 35px;
+
+            border-radius: 18px;
+
+            box-shadow: 0 10px 30px #ccc;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+
+            padding: 12px;
+
+            margin-top: 8px;
+
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+
+            padding: 14px;
+
+            background: #0f172a;
+            color: white;
+
+            border: none;
+            border-radius: 10px;
+
+            margin-top: 25px;
+
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #loading {
+            display: none;
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+
+            margin: 15px auto;
+
+            border: 5px solid #ddd;
+            border-top: 5px solid #0f172a;
+            border-radius: 50%;
+
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+
+            100% {
+                transform: rotate(360deg);
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <h1>🌍 AQI Smart Analysis</h1>
+
+        <p>
+            Select details to analyze air quality and health impact.
+        </p>
+
+        <form action="/predict" onsubmit="showLoading()">
+
+            <label>City</label>
+
+            <select name="city">
+                <option>Dehradun</option>
+            </select>
+
+            <br><br>
+
+            <label>Location</label>
+
+            <select name="location">
+                <option>ClockTower</option>
+                <option>ISBT</option>
+                <option>Raipur</option>
+                <option>IAF Station</option>
+            </select>
+
+            <br><br>
+
+            <label>Month</label>
+
+            <select name="month">
+                <option>Jan</option>
+                <option>Mar</option>
+                <option>May</option>
+                <option>Aug</option>
+                <option>Oct</option>
+                <option>Nov</option>
+            </select>
+
+            <br><br>
+
+            <label>Age</label>
+
+            <input
+                type="number"
+                name="age"
+                min="1"
+                max="120"
+                placeholder="Enter your age"
+                required
+            >
+
+            <br><br>
+
+            <label>Health Category</label>
+
+            <select name="health">
+                <option value="normal">Normal</option>
+                <option value="sensitive">Sensitive Person</option>
+                <option value="patient">Respiratory Patient</option>
+            </select>
+
+            <button type="submit">
+                Analyze AQI
+            </button>
+
+            <div id="loading">
+
+                <div class="spinner"></div>
+
+                Analyzing AQI... Please wait
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <script>
+
+        function showLoading() {
+            document.getElementById("loading").style.display = "block";
+        }
+
+    </script>
+
+</body>
+
+</html>
